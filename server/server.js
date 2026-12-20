@@ -10,16 +10,21 @@ const port = 5001;
 const connect = require("./connection");
 connect();
 
-// model
+// models
 const userModel = require("./models/userModel");
+const jobModel = require("./models/jobModel");
 
 // our middlewares
 const logger = require("./middleware/logger");
-const { validateRegister, validateLogin } = require("./middleware/validate");
+const {
+  validateRegister,
+  validateLogin,
+  validateJob,
+} = require("./middleware/validate");
 const { protect, authorize } = require("./middleware/auth");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
-// ---------- application level middlewares (run for every request) ----------
+// ---------- application level middlewares ----------
 app.use(logger);
 app.use(cors());
 app.use(express.json());
@@ -29,11 +34,9 @@ app.get("/", (req, res) => {
   res.send("API running");
 });
 
-// ---------- register (validateRegister runs before the route) ----------
+// ---------- register ----------
 app.post("/api/auth/register", validateRegister, (req, res, next) => {
   const { name, email, password, role } = req.body;
-
-  // nobody can make themselves admin from signup
   const safeRole = role === "recruiter" ? "recruiter" : "candidate";
 
   bcrypt
@@ -58,7 +61,7 @@ app.post("/api/auth/register", validateRegister, (req, res, next) => {
       });
     })
     .catch((error) => {
-      next(error); // sends the error to errorHandler
+      next(error);
     });
 });
 
@@ -79,7 +82,6 @@ app.post("/api/auth/login", validateLogin, (req, res, next) => {
           return res.status(401).json({ message: "Invalid email or password" });
         }
 
-        // make a token, the user sends it back with every later request
         const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
           expiresIn: "7d",
         });
@@ -101,15 +103,156 @@ app.post("/api/auth/login", validateLogin, (req, res, next) => {
     });
 });
 
-// ---------- protected route: any logged-in user ----------
+// ---------- protected routes ----------
 app.get("/api/auth/me", protect, (req, res) => {
   res.json({ message: "You are logged in", data: req.user });
 });
 
-// ---------- role route: only recruiter ----------
 app.get("/api/recruiter-test", protect, authorize("recruiter"), (req, res) => {
   res.json({ message: "Welcome recruiter " + req.user.name });
 });
+
+// ================= JOB ROUTES =================
+
+// 1. create job (only recruiter)
+app.post(
+  "/api/jobs",
+  protect,
+  authorize("recruiter"),
+  validateJob,
+  (req, res, next) => {
+    const { title, company, description, location, type, salary } = req.body;
+
+    jobModel
+      .create({
+        title: title,
+        company: company,
+        description: description,
+        location: location,
+        type: type,
+        salary: salary,
+        postedBy: req.user._id,
+      })
+      .then((data) => {
+        res.json({ message: "Job created successfully", data: data });
+      })
+      .catch((error) => {
+        next(error);
+      });
+  }
+);
+
+// 2. get all jobs (anyone) with search, filter and pagination
+app.get("/api/jobs", (req, res, next) => {
+  const { search, location, type } = req.query;
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 6;
+
+  const filter = {};
+  if (search) {
+    filter.title = { $regex: search, $options: "i" };
+  }
+  if (location) {
+    filter.location = { $regex: location, $options: "i" };
+  }
+  if (type) {
+    filter.type = type;
+  }
+
+  jobModel
+    .countDocuments(filter)
+    .then((total) => {
+      return jobModel
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .then((jobs) => {
+          res.json({
+            message: "Jobs retrieved successfully",
+            total: total,
+            page: page,
+            totalPages: Math.ceil(total / limit),
+            data: jobs,
+          });
+        });
+    })
+    .catch((error) => {
+      next(error);
+    });
+});
+
+// 3. get only MY jobs (recruiter)
+app.get("/api/my-jobs", protect, authorize("recruiter"), (req, res, next) => {
+  jobModel
+    .find({ postedBy: req.user._id })
+    .sort({ createdAt: -1 })
+    .then((data) => {
+      res.json({ message: "Your jobs", data: data });
+    })
+    .catch((error) => {
+      next(error);
+    });
+});
+
+// 4. get one job by id (anyone)
+app.get("/api/jobs/:id", (req, res, next) => {
+  jobModel
+    .findById(req.params.id)
+    .populate("postedBy", "name email")
+    .then((data) => {
+      if (!data) {
+        return res.status(404).json({ message: "Job not found" });
+      }
+      res.json({ message: "Job retrieved successfully", data: data });
+    })
+    .catch((error) => {
+      next(error);
+    });
+});
+
+// 5. update job (only the recruiter who posted it)
+app.put("/api/jobs/:id", protect, authorize("recruiter"), (req, res, next) => {
+  const { title, company, description, location, type, salary } = req.body;
+
+  jobModel
+    .findOneAndUpdate(
+      { _id: req.params.id, postedBy: req.user._id },
+      { title, company, description, location, type, salary },
+      { new: true }
+    )
+    .then((data) => {
+      if (!data) {
+        return res.status(404).json({ message: "Job not found or not yours" });
+      }
+      res.json({ message: "Job updated successfully", data: data });
+    })
+    .catch((error) => {
+      next(error);
+    });
+});
+
+// 6. delete job (only the recruiter who posted it)
+app.delete(
+  "/api/jobs/:id",
+  protect,
+  authorize("recruiter"),
+  (req, res, next) => {
+    jobModel
+      .findOneAndDelete({ _id: req.params.id, postedBy: req.user._id })
+      .then((data) => {
+        if (!data) {
+          return res
+            .status(404)
+            .json({ message: "Job not found or not yours" });
+        }
+        res.json({ message: "Job deleted successfully" });
+      })
+      .catch((error) => {
+        next(error);
+      });
+  }
+);
 
 // ---------- these two MUST stay at the bottom ----------
 app.use(notFound);
