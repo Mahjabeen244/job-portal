@@ -1,0 +1,21 @@
+### Register
+POST http://localhost:5001/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test Recruiter",
+  "email": "rec@test.com",
+  "password": "123456",
+  "role": "recruiter"
+}
+
+POST http://localhost:5001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rec@test.com",
+  "password": "123456"
+}
+
+GET http://localhost:5001/api/auth/me
+Authorization: Bearer PASTE_TOKEN_HERE
