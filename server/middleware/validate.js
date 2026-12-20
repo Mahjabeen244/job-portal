@@ -25,4 +25,15 @@ function validateLogin(req, res, next) {
   next();
 }
 
-module.exports = { validateRegister, validateLogin };
+// checks job data
+function validateJob(req, res, next) {
+  const { title, company, description, location } = req.body;
+
+  if (!title || !company || !description || !location) {
+    return res.status(400).json({
+      message: "Title, company, description and location are required",
+    });
+  }
+  next();
+}
+module.exports = { validateRegister, validateLogin, validateJob };
