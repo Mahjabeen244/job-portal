@@ -1,23 +1,40 @@
 require("dotenv").config();
-const bcrypt = require("bcryptjs");
-const userModel = require("./models/userModel");
 const express = require("express");
 const cors = require("cors");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const app = express();
 const port = 5001;
 
-const connect = require("./connect");
+// database connection
+const connect = require("./connection");
 connect();
 
-app.use(express.json());
-app.use(cors());
+// model
+const userModel = require("./models/userModel");
 
+// our middlewares
+const logger = require("./middleware/logger");
+const { validateRegister, validateLogin } = require("./middleware/validate");
+const { protect, authorize } = require("./middleware/auth");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
+
+// ---------- application level middlewares (run for every request) ----------
+app.use(logger);
+app.use(cors());
+app.use(express.json());
+
+// test route
 app.get("/", (req, res) => {
   res.send("API running");
 });
 
-app.post("/api/auth/register", (req, res) => {
+// ---------- register (validateRegister runs before the route) ----------
+app.post("/api/auth/register", validateRegister, (req, res, next) => {
   const { name, email, password, role } = req.body;
+
+  // nobody can make themselves admin from signup
+  const safeRole = role === "recruiter" ? "recruiter" : "candidate";
 
   bcrypt
     .hash(password, 10)
@@ -26,7 +43,7 @@ app.post("/api/auth/register", (req, res) => {
         name: name,
         email: email,
         password: hashedPassword,
-        role: role,
+        role: safeRole,
       });
     })
     .then((data) => {
@@ -41,14 +58,12 @@ app.post("/api/auth/register", (req, res) => {
       });
     })
     .catch((error) => {
-      res.json({
-        message: "Error registering user",
-        error: error.message,
-      });
+      next(error); // sends the error to errorHandler
     });
 });
 
-app.post("/api/auth/login", (req, res) => {
+// ---------- login ----------
+app.post("/api/auth/login", validateLogin, (req, res, next) => {
   const { email, password } = req.body;
 
   userModel
@@ -56,15 +71,22 @@ app.post("/api/auth/login", (req, res) => {
     .select("+password")
     .then((user) => {
       if (!user) {
-        return res.json({ message: "Invalid email or password" });
+        return res.status(401).json({ message: "Invalid email or password" });
       }
 
       return bcrypt.compare(password, user.password).then((isMatch) => {
         if (!isMatch) {
-          return res.json({ message: "Invalid email or password" });
+          return res.status(401).json({ message: "Invalid email or password" });
         }
+
+        // make a token, the user sends it back with every later request
+        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+          expiresIn: "7d",
+        });
+
         res.json({
           message: "Login successful",
+          token: token,
           data: {
             id: user._id,
             name: user.name,
@@ -75,12 +97,23 @@ app.post("/api/auth/login", (req, res) => {
       });
     })
     .catch((error) => {
-      res.json({
-        message: "Error logging in",
-        error: error.message,
-      });
+      next(error);
     });
 });
+
+// ---------- protected route: any logged-in user ----------
+app.get("/api/auth/me", protect, (req, res) => {
+  res.json({ message: "You are logged in", data: req.user });
+});
+
+// ---------- role route: only recruiter ----------
+app.get("/api/recruiter-test", protect, authorize("recruiter"), (req, res) => {
+  res.json({ message: "Welcome recruiter " + req.user.name });
+});
+
+// ---------- these two MUST stay at the bottom ----------
+app.use(notFound);
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);

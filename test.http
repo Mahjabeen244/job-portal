@@ -9,6 +9,7 @@ Content-Type: application/json
   "role": "recruiter"
 }
 
+### Login
 POST http://localhost:5001/api/auth/login
 Content-Type: application/json
 
@@ -17,5 +18,6 @@ Content-Type: application/json
   "password": "123456"
 }
 
+### Get me (paste your token after Bearer)
 GET http://localhost:5001/api/auth/me
-Authorization: Bearer PASTE_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjgxOGFhOGUzMDU5MzA3NTE5ODc3NyIsImlhdCI6MTc5Nzc4OTkwOCwiZXhwIjoxNzk4Mzk0NzA4fQ.DyXmmfG5P_YpPaN-RUu7gBueVgktoxIPVjy8nJy-iHQ
