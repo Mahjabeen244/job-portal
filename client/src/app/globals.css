@@ -219,9 +219,18 @@ body {
   text-transform: capitalize;
 }
 
-.badge.pending { background: #fef3c7; color: #92400e; }
-.badge.shortlisted { background: #d1fae5; color: #065f46; }
-.badge.rejected { background: #fee2e2; color: #991b1b; }
+.badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+.badge.shortlisted {
+  background: #d1fae5;
+  color: #065f46;
+}
+.badge.rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
 
 /* recruiter pages */
 .form-box textarea {
