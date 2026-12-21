@@ -5,9 +5,11 @@ import Link from "next/link";
 export default function Navbar() {
   const [user, setUser] = useState(null);
 
+  // read the saved user from the browser once, when the page loads
   useEffect(() => {
     const saved = localStorage.getItem("user");
     if (saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUser(JSON.parse(saved));
     }
   }, []);
@@ -15,12 +17,14 @@ export default function Navbar() {
   function handleLogout() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    window.location.href = "/login";
+    window.location.assign("/login");
   }
 
   return (
     <div className="navbar">
-      <Link href="/" className="logo">JobPortal</Link>
+      <Link href="/" className="logo">
+        JobPortal
+      </Link>
 
       <div>
         <Link href="/jobs">Jobs</Link>
@@ -42,7 +46,7 @@ export default function Navbar() {
 
         {user && (
           <>
-            <span style={{ marginLeft: "20px" }}>Hi, {user.name}</span>
+            <span style={{ marginLeft: "20px" }}>{user.name}</span>
             <button onClick={handleLogout}>Logout</button>
           </>
         )}
