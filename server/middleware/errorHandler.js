@@ -5,10 +5,21 @@ function notFound(req, res, next) {
 
 // error middleware: it has 4 parameters, that is how Express knows it handles errors
 function errorHandler(err, req, res, next) {
-  // duplicate email error from MongoDB
+  // duplicate error from MongoDB
   if (err.code === 11000) {
-    return res.status(400).json({ message: "Email already registered" });
+    if (err.keyPattern && err.keyPattern.email) {
+      return res.status(400).json({ message: "Email already registered" });
+    }
+    return res
+      .status(400)
+      .json({ message: "You have already applied to this job" });
   }
+
+  // wrong id format
+  if (err.name === "CastError") {
+    return res.status(400).json({ message: "Invalid id" });
+  }
+
   res.status(500).json({ message: "Something went wrong", error: err.message });
 }
 

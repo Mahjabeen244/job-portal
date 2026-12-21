@@ -36,4 +36,23 @@ function validateJob(req, res, next) {
   }
   next();
 }
-module.exports = { validateRegister, validateLogin, validateJob };
+
+// checks the new status sent by the recruiter
+function validateStatus(req, res, next) {
+  const { status } = req.body;
+  const allowed = ["pending", "shortlisted", "rejected"];
+
+  if (!status || !allowed.includes(status)) {
+    return res
+      .status(400)
+      .json({ message: "Status must be pending, shortlisted or rejected" });
+  }
+  next();
+}
+
+module.exports = {
+  validateRegister,
+  validateLogin,
+  validateJob,
+  validateStatus,
+};

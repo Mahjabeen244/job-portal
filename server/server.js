@@ -13,6 +13,7 @@ connect();
 // models
 const userModel = require("./models/userModel");
 const jobModel = require("./models/jobModel");
+const applicationModel = require("./models/applicationModel");
 
 // our middlewares
 const logger = require("./middleware/logger");
@@ -20,6 +21,7 @@ const {
   validateRegister,
   validateLogin,
   validateJob,
+  validateStatus,
 } = require("./middleware/validate");
 const { protect, authorize } = require("./middleware/auth");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
@@ -34,7 +36,9 @@ app.get("/", (req, res) => {
   res.send("API running");
 });
 
-// ---------- register ----------
+// ================= AUTH ROUTES =================
+
+// register
 app.post("/api/auth/register", validateRegister, (req, res, next) => {
   const { name, email, password, role } = req.body;
   const safeRole = role === "recruiter" ? "recruiter" : "candidate";
@@ -65,7 +69,7 @@ app.post("/api/auth/register", validateRegister, (req, res, next) => {
     });
 });
 
-// ---------- login ----------
+// login
 app.post("/api/auth/login", validateLogin, (req, res, next) => {
   const { email, password } = req.body;
 
@@ -103,11 +107,12 @@ app.post("/api/auth/login", validateLogin, (req, res, next) => {
     });
 });
 
-// ---------- protected routes ----------
+// who am I (any logged-in user)
 app.get("/api/auth/me", protect, (req, res) => {
   res.json({ message: "You are logged in", data: req.user });
 });
 
+// role test (only recruiter)
 app.get("/api/recruiter-test", protect, authorize("recruiter"), (req, res) => {
   res.json({ message: "Welcome recruiter " + req.user.name });
 });
@@ -247,6 +252,118 @@ app.delete(
             .json({ message: "Job not found or not yours" });
         }
         res.json({ message: "Job deleted successfully" });
+      })
+      .catch((error) => {
+        next(error);
+      });
+  }
+);
+
+// ================= APPLICATION ROUTES =================
+
+// 1. candidate applies to a job
+app.post(
+  "/api/jobs/:id/apply",
+  protect,
+  authorize("candidate"),
+  (req, res, next) => {
+    // first check that the job exists
+    jobModel
+      .findById(req.params.id)
+      .then((job) => {
+        if (!job) {
+          return res.status(404).json({ message: "Job not found" });
+        }
+
+        return applicationModel
+          .create({
+            job: job._id,
+            applicant: req.user._id,
+            coverLetter: req.body.coverLetter,
+          })
+          .then((data) => {
+            res.json({ message: "Applied successfully", data: data });
+          });
+      })
+      .catch((error) => {
+        next(error);
+      });
+  }
+);
+
+// 2. candidate sees MY applications
+app.get(
+  "/api/my-applications",
+  protect,
+  authorize("candidate"),
+  (req, res, next) => {
+    applicationModel
+      .find({ applicant: req.user._id })
+      .populate("job", "title company location type")
+      .sort({ appliedAt: -1 })
+      .then((data) => {
+        res.json({ message: "Your applications", data: data });
+      })
+      .catch((error) => {
+        next(error);
+      });
+  }
+);
+
+// 3. recruiter sees applicants of MY job
+app.get(
+  "/api/jobs/:id/applicants",
+  protect,
+  authorize("recruiter"),
+  (req, res, next) => {
+    // check the job belongs to this recruiter
+    jobModel
+      .findOne({ _id: req.params.id, postedBy: req.user._id })
+      .then((job) => {
+        if (!job) {
+          return res
+            .status(404)
+            .json({ message: "Job not found or not yours" });
+        }
+
+        return applicationModel
+          .find({ job: job._id })
+          .populate("applicant", "name email")
+          .sort({ appliedAt: -1 })
+          .then((data) => {
+            res.json({ message: "Applicants", total: data.length, data: data });
+          });
+      })
+      .catch((error) => {
+        next(error);
+      });
+  }
+);
+
+// 4. recruiter changes the status of an application
+app.put(
+  "/api/applications/:id/status",
+  protect,
+  authorize("recruiter"),
+  validateStatus,
+  (req, res, next) => {
+    applicationModel
+      .findById(req.params.id)
+      .populate("job")
+      .then((application) => {
+        if (!application) {
+          return res.status(404).json({ message: "Application not found" });
+        }
+
+        // the job must belong to this recruiter
+        if (application.job.postedBy.toString() !== req.user._id.toString()) {
+          return res.status(403).json({ message: "This is not your job" });
+        }
+
+        application.status = req.body.status;
+        return application.save().then((data) => {
+          res.json({ message: "Status updated", data: data });
+        });
       })
       .catch((error) => {
         next(error);
