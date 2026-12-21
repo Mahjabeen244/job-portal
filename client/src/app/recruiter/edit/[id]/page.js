@@ -44,7 +44,12 @@ export default function EditJobPage() {
   return (
     <div className="form-box" style={{ maxWidth: "600px" }}>
       <h2>Edit Job</h2>
-      <JobForm initial={job} onSubmit={handleUpdate} buttonText="Save changes" error={error} />
+      <JobForm
+        initial={job}
+        onSubmit={handleUpdate}
+        buttonText="Save changes"
+        error={error}
+      />
     </div>
   );
 }
