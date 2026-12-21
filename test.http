@@ -1,17 +1,8 @@
 @token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjgxOGFhOGUzMDU5MzA3NTE5ODc3NyIsImlhdCI6MTc5Nzc5MDk4NSwiZXhwIjoxNzk4Mzk1Nzg1fQ.A-wPBDbL2gI9AVT7d7oNTwLdIj6bA-C8zK_rA7VmSe0
 
-### Register
-POST http://localhost:5001/api/auth/register
-Content-Type: application/json
+@candidateToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjhhN2E1MzBiZDk4MjcwYjRkOWMzOSIsImlhdCI6MTc5NzgyNjU2MywiZXhwIjoxNzk4NDMxMzYzfQ.TzkalzXnkl8SJ477tI5UJqtO_LjVJ3NoAp9DICLS1gk
 
-{
-  "name": "Test Recruiter",
-  "email": "rec@test.com",
-  "password": "123456",
-  "role": "recruiter"
-}
-
-### Login
+### 1. Login recruiter
 POST http://localhost:5001/api/auth/login
 Content-Type: application/json
 
@@ -20,47 +11,60 @@ Content-Type: application/json
   "password": "123456"
 }
 
-### Create job
-POST http://localhost:5001/api/jobs
+### 2. Register candidate (only once)
+POST http://localhost:5001/api/auth/register
 Content-Type: application/json
-Authorization: Bearer {{token}}
 
 {
-  "title": "React Developer",
-  "company": "Tech Solutions",
-  "description": "Build frontend using React and Next.js",
-  "location": "Lahore",
-  "type": "full-time",
-  "salary": 80000
+  "name": "Test Candidate",
+  "email": "cand@test.com",
+  "password": "123456",
+  "role": "candidate"
 }
 
-### Get all jobs
+### 3. Login candidate
+POST http://localhost:5001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "cand@test.com",
+  "password": "123456"
+}
+
+### 4. Get all jobs (copy a job _id from here)
 GET http://localhost:5001/api/jobs
 
-### Search and filter
-GET http://localhost:5001/api/jobs?search=react&location=lahore&page=1&limit=5
+### 5. Apply to job (candidate token)
+POST http://localhost:5001/api/jobs/6b281d3213acf89dfebaad8c/apply
+Content-Type: application/json
+Authorization: Bearer {{candidateToken}}
 
-### My jobs
-GET http://localhost:5001/api/my-jobs
+{
+  "coverLetter": "I am interested in this job."
+}
+
+### 6. My applications (candidate token)
+GET http://localhost:5001/api/my-applications
+Authorization: Bearer {{candidateToken}}
+
+### 7. Applicants of my job (recruiter token)
+GET http://localhost:5001/api/jobs/6b281d3213acf89dfebaad8c/applicants
 Authorization: Bearer {{token}}
 
-### Get one job (paste a job _id)
-GET http://localhost:5001/api/jobs/PASTE_JOB_ID
-
-### Update job
-PUT http://localhost:5001/api/jobs/PASTE_JOB_ID
+### 8. Change status (recruiter token)
+PUT http://localhost:5001/api/applications/PASTE_APPLICATION_ID/status
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "title": "Senior React Developer",
-  "company": "Tech Solutions",
-  "description": "Build frontend using React and Next.js",
-  "location": "Lahore",
-  "type": "remote",
-  "salary": 120000
+  "status": "shortlisted"
 }
 
-### Delete job
-DELETE http://localhost:5001/api/jobs/PASTE_JOB_ID
+### 9. Role check: apply with recruiter token (should be denied)
+POST http://localhost:5001/api/jobs/6b281d3213acf89dfebaad8c/apply
+Content-Type: application/json
 Authorization: Bearer {{token}}
+
+{
+  "coverLetter": "test"
+}
