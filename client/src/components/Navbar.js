@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BriefcaseBusiness } from "lucide-react";
 
 export default function Navbar() {
   const [user, setUser] = useState(null);
@@ -38,19 +39,25 @@ export default function Navbar() {
   function linkClass(href) {
     const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
     return active
-      ? "text-blue-600 font-semibold"
-      : "text-slate-600 hover:text-blue-600";
+      ? "px-5 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-sm shadow-blue-600/25 transition"
+      : "px-5 py-1.5 rounded-full text-slate-600 hover:text-blue-600 hover:bg-white/80 font-medium transition";
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/" className="text-2xl font-extrabold text-slate-900">
-          Job<span className="text-blue-600">Portal</span>
+    <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-xl border-b border-slate-200/70 shadow-sm shadow-slate-200/40">
+      <div className="relative w-full px-6 h-16 flex items-center justify-between">
+        {/* LEFT: JobPortal logo with briefcase icon */}
+        <Link href="/" className="flex items-center gap-2.5 text-xl font-extrabold text-slate-900">
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shadow-blue-600/25">
+            <BriefcaseBusiness size={20} />
+          </span>
+          <span>
+            Job<span className="text-blue-600">Portal</span>
+          </span>
         </Link>
 
-        {/* desktop menu */}
-        <nav className="hidden md:flex items-center gap-8">
+        {/* MIDDLE: 3 navigation links in a clean pill bar */}
+        <nav className="hidden md:flex md:absolute md:left-1/2 md:-translate-x-1/2 items-center gap-1 p-1 rounded-full bg-slate-100/90 border border-slate-200/70 text-sm">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)}>
               {l.label}
@@ -58,26 +65,30 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
+        {/* RIGHT: user profile / login buttons */}
+        <div className="hidden md:flex items-center gap-3 text-sm">
           {!user && (
             <>
-              <Link href="/login" className="px-4 py-2 text-slate-700 hover:text-blue-600">
-                Log in
+              <Link href="/login" className="px-4 py-2 text-slate-700 hover:text-blue-600 font-medium transition">
+                Login
               </Link>
-              <Link href="/register" className="px-5 py-2 rounded-full bg-blue-600 text-white font-medium hover:bg-blue-700">
-                Sign up
+              <Link href="/register" className="px-5 py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium hover:opacity-95 transition shadow-sm shadow-blue-600/20">
+                Register
               </Link>
             </>
           )}
           {user && (
             <>
-              <span className="flex items-center gap-2 text-slate-700">
-                <span className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold">
+              <span className="flex items-center gap-2.5 text-slate-800 font-medium">
+                <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-sm">
                   {user.name.charAt(0).toUpperCase()}
                 </span>
                 {user.name}
               </span>
-              <button onClick={handleLogout} className="px-4 py-2 rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100">
+              <button
+                onClick={handleLogout}
+                className="px-4 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium"
+              >
                 Logout
               </button>
             </>
@@ -85,7 +96,7 @@ export default function Navbar() {
         </div>
 
         {/* mobile menu button */}
-        <button className="md:hidden text-2xl" onClick={() => setOpen(!open)} aria-label="Menu">
+        <button className="md:hidden text-2xl text-slate-800" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? "✕" : "☰"}
         </button>
       </div>
@@ -100,8 +111,8 @@ export default function Navbar() {
           ))}
           {!user && (
             <>
-              <Link href="/login" onClick={() => setOpen(false)}>Log in</Link>
-              <Link href="/register" onClick={() => setOpen(false)} className="text-blue-600 font-semibold">Sign up</Link>
+              <Link href="/login" onClick={() => setOpen(false)} className="text-slate-700">Login</Link>
+              <Link href="/register" onClick={() => setOpen(false)} className="text-blue-600 font-semibold">Register</Link>
             </>
           )}
           {user && (

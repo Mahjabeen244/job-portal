@@ -42,3 +42,16 @@
 /* Tailwind 4 removed the pointer cursor from buttons */
 button:not(:disabled), [role="button"], label[for] { cursor: pointer; }
 html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+/* glassmorphism helper: use class="glass" on any card over a coloured background */
+.glass {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* respect people who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
