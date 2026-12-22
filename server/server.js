@@ -3,6 +3,8 @@ const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const path = require("path");
+const upload = require("./middleware/upload");
 const app = express();
 const port = 5001;
 
@@ -262,12 +264,13 @@ app.delete(
 // ================= APPLICATION ROUTES =================
 
 // 1. candidate applies to a job
+// 1. candidate applies to a job (with an optional PDF resume)
 app.post(
   "/api/jobs/:id/apply",
   protect,
   authorize("candidate"),
+  upload.single("resume"),
   (req, res, next) => {
-    // first check that the job exists
     jobModel
       .findById(req.params.id)
       .then((job) => {
@@ -280,6 +283,7 @@ app.post(
             job: job._id,
             applicant: req.user._id,
             coverLetter: req.body.coverLetter,
+            resume: req.file ? req.file.filename : "",
           })
           .then((data) => {
             res.json({ message: "Applied successfully", data: data });
