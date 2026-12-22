@@ -16,3 +16,18 @@ export function apiRequest(path, method = "GET", body = null) {
     body: body ? JSON.stringify(body) : null,
   }).then((res) => res.json());
 }
+// same as apiRequest, but for sending files (FormData)
+export function apiUpload(path, formData) {
+  const headers = {};
+  const token = localStorage.getItem("token");
+  if (token) {
+    headers["Authorization"] = "Bearer " + token;
+  }
+  // no Content-Type here: the browser sets it for files
+
+  return fetch(API_URL + path, {
+    method: "POST",
+    headers: headers,
+    body: formData,
+  }).then((res) => res.json());
+}
