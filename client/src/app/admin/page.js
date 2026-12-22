@@ -15,7 +15,7 @@ export default function AdminPage() {
   }, []);
 
   function deleteUser(id) {
-    if (!window.confirm("Delete this user and all their jobs and applications?")) return;
+    if (!window.confirm("WARNING: this deletes the user AND all their jobs and applications. This cannot be undone. Continue?")) return;
 
     apiRequest("/api/admin/users/" + id, "DELETE").then((result) => {
       if (result.message === "User deleted successfully") {
@@ -58,7 +58,7 @@ export default function AdminPage() {
       {users.map((u) => (
         <div className="details-box" key={u._id}>
           <strong>{u.name}</strong> · {u.email} · <span className="badge pending">{u.role}</span>
-          {u.role !== "admin" && (
+          {u.role !== "admin" && u.email !== "rec@test.com" && (
             <div className="row-actions">
               <button className="btn-small btn-danger" onClick={() => deleteUser(u._id)}>Delete user</button>
             </div>

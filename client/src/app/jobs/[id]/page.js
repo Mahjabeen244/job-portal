@@ -72,7 +72,7 @@ export default function JobDetailsPage() {
         <h2>{job.title}</h2>
         <p className="company">{job.company}</p>
         <p>
-          {job.location} · {job.type} · Salary: {job.salary}
+          {job.location} · {job.type} · Salary: {job.salary > 0 ? job.salary : "Not disclosed"}
         </p>
         {job.postedBy && <p>Posted by: {job.postedBy.name}</p>}
 

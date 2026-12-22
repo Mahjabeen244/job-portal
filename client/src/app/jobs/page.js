@@ -15,10 +15,14 @@ export default function JobsPage() {
   // asks the backend for jobs of one page, using the filters
   function loadJobs(pageNumber) {
     const query =
-      "?search=" + encodeURIComponent(search) +
-      "&location=" + encodeURIComponent(location) +
-      "&type=" + type +
-      "&page=" + pageNumber +
+      "?search=" +
+      encodeURIComponent(search) +
+      "&location=" +
+      encodeURIComponent(location) +
+      "&type=" +
+      type +
+      "&page=" +
+      pageNumber +
       "&limit=6";
 
     apiRequest("/api/jobs" + query)
@@ -46,7 +50,7 @@ export default function JobsPage() {
     if (page === 1) {
       loadJobs(1);
     } else {
-      setPage(1);   // this triggers useEffect, which loads page 1
+      setPage(1); // this triggers useEffect, which loads page 1
     }
   }
 
@@ -84,8 +88,10 @@ export default function JobsPage() {
           <div className="job-card" key={job._id}>
             <h3>{job.title}</h3>
             <p className="company">{job.company}</p>
-            <p>{job.location} · {job.type}</p>
-            <p>Salary: {job.salary}</p>
+            <p>
+              {job.location} · {job.type}
+            </p>
+            <p>Salary: {job.salary > 0 ? job.salary : "Not disclosed"}</p>
             <Link href={"/jobs/" + job._id} className="view-link">
               View details
             </Link>
@@ -97,7 +103,9 @@ export default function JobsPage() {
         <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
           Previous
         </button>
-        <span>Page {page} of {totalPages}</span>
+        <span>
+          Page {page} of {totalPages}
+        </span>
         <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
           Next
         </button>

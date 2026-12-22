@@ -277,3 +277,11 @@ body {
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+
+/* long locations: show max 2 lines, then "..." */
+.job-meta {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
