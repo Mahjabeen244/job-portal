@@ -26,6 +26,10 @@ const applicationSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  resume: {
+    type: String,
+    default: "",
+  },
 });
 
 // one candidate can apply to one job only once
