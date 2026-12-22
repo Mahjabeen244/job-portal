@@ -2,19 +2,23 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-const [resume, setResume] = useState(null);
+import { apiRequest, apiUpload } from "../../../lib/api";
 
 export default function JobDetailsPage() {
   const params = useParams();
   const [job, setJob] = useState(null);
   const [user, setUser] = useState(null);
   const [coverLetter, setCoverLetter] = useState("");
+  const [resume, setResume] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
     const saved = localStorage.getItem("user");
-    if (saved) setUser(JSON.parse(saved));
+    if (saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setUser(JSON.parse(saved));
+    }
 
     apiRequest("/api/jobs/" + params.id)
       .then((result) => {
@@ -32,11 +36,19 @@ export default function JobDetailsPage() {
     setError("");
     setSuccess("");
 
-    apiRequest("/api/jobs/" + params.id + "/apply", "POST", { coverLetter })
+    // files cannot be sent as JSON, so we use FormData
+    const formData = new FormData();
+    formData.append("coverLetter", coverLetter);
+    if (resume) {
+      formData.append("resume", resume);
+    }
+
+    apiUpload("/api/jobs/" + params.id + "/apply", formData)
       .then((result) => {
         if (result.data) {
           setSuccess("Applied successfully! Track it in My Applications.");
           setCoverLetter("");
+          setResume(null);
         } else {
           setError(result.message);
         }
@@ -84,12 +96,24 @@ export default function JobDetailsPage() {
             <h3>Apply for this job</h3>
             {error && <div className="error">{error}</div>}
             {success && <div className="success">{success}</div>}
+
             <textarea
               placeholder="Write a short cover letter"
               rows="5"
               value={coverLetter}
               onChange={(e) => setCoverLetter(e.target.value)}
             />
+
+            <label style={{ display: "block", margin: "8px 0" }}>
+              Resume (PDF, max 2 MB):
+            </label>
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => setResume(e.target.files[0])}
+              style={{ marginBottom: "14px" }}
+            />
+
             <button type="submit" className="btn">
               Apply now
             </button>
