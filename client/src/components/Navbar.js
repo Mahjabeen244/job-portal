@@ -22,9 +22,7 @@ export default function Navbar() {
 
   return (
     <div className="navbar">
-      <Link href="/" className="logo">
-        JobPortal
-      </Link>
+      <Link href="/" className="logo">JobPortal</Link>
 
       <div>
         <Link href="/jobs">Jobs</Link>
@@ -42,6 +40,10 @@ export default function Navbar() {
 
         {user && user.role === "recruiter" && (
           <Link href="/recruiter">Dashboard</Link>
+        )}
+
+        {user && user.role === "admin" && (
+          <Link href="/admin">Admin</Link>
         )}
 
         {user && (
