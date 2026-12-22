@@ -6,7 +6,7 @@ const jwt = require("jsonwebtoken");
 const path = require("path");
 const upload = require("./middleware/upload");
 const app = express();
-const port = 5001;
+const port = process.env.PORT || 5001;
 
 // database connection
 const connect = require("./connection");
@@ -32,6 +32,9 @@ const { notFound, errorHandler } = require("./middleware/errorHandler");
 app.use(logger);
 app.use(cors());
 app.use(express.json());
+
+// lets the browser open saved resume files
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // test route
 app.get("/", (req, res) => {
@@ -263,7 +266,6 @@ app.delete(
 
 // ================= APPLICATION ROUTES =================
 
-// 1. candidate applies to a job
 // 1. candidate applies to a job (with an optional PDF resume)
 app.post(
   "/api/jobs/:id/apply",
@@ -368,6 +370,113 @@ app.put(
         return application.save().then((data) => {
           res.json({ message: "Status updated", data: data });
         });
+      })
+      .catch((error) => {
+        next(error);
+      });
+  }
+);
+
+// ================= ADMIN ROUTES =================
+
+// 1. numbers for the dashboard
+app.get("/api/admin/stats", protect, authorize("admin"), (req, res, next) => {
+  Promise.all([
+    userModel.countDocuments({ role: "candidate" }),
+    userModel.countDocuments({ role: "recruiter" }),
+    jobModel.countDocuments(),
+    applicationModel.countDocuments(),
+  ])
+    .then(([candidates, recruiters, jobs, applications]) => {
+      res.json({
+        message: "Stats",
+        data: { candidates, recruiters, jobs, applications },
+      });
+    })
+    .catch((error) => {
+      next(error);
+    });
+});
+
+// 2. all users
+app.get("/api/admin/users", protect, authorize("admin"), (req, res, next) => {
+  userModel
+    .find()
+    .sort({ _id: -1 })
+    .then((data) => {
+      res.json({ message: "Users", data: data });
+    })
+    .catch((error) => {
+      next(error);
+    });
+});
+
+// 3. delete a user (and everything that belongs to that user)
+app.delete(
+  "/api/admin/users/:id",
+  protect,
+  authorize("admin"),
+  (req, res, next) => {
+    userModel
+      .findById(req.params.id)
+      .then((user) => {
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
+        }
+        if (user.role === "admin") {
+          return res.status(400).json({ message: "Admin cannot be deleted" });
+        }
+
+        // find this user's jobs, so their applications can be removed too
+        return jobModel.find({ postedBy: user._id }).then((jobs) => {
+          const jobIds = jobs.map((j) => j._id);
+
+          return applicationModel
+            .deleteMany({
+              $or: [{ applicant: user._id }, { job: { $in: jobIds } }],
+            })
+            .then(() => jobModel.deleteMany({ postedBy: user._id }))
+            .then(() => userModel.findByIdAndDelete(user._id))
+            .then(() => {
+              res.json({ message: "User deleted successfully" });
+            });
+        });
+      })
+      .catch((error) => {
+        next(error);
+      });
+  }
+);
+
+// 4. latest 50 jobs for the admin list
+app.get("/api/admin/jobs", protect, authorize("admin"), (req, res, next) => {
+  jobModel
+    .find()
+    .populate("postedBy", "name")
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .then((data) => {
+      res.json({ message: "Jobs", data: data });
+    })
+    .catch((error) => {
+      next(error);
+    });
+});
+
+// 5. delete any job
+app.delete(
+  "/api/admin/jobs/:id",
+  protect,
+  authorize("admin"),
+  (req, res, next) => {
+    applicationModel
+      .deleteMany({ job: req.params.id })
+      .then(() => jobModel.findByIdAndDelete(req.params.id))
+      .then((data) => {
+        if (!data) {
+          return res.status(404).json({ message: "Job not found" });
+        }
+        res.json({ message: "Job deleted successfully" });
       })
       .catch((error) => {
         next(error);
