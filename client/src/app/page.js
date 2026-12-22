@@ -5,6 +5,7 @@ import {
   Building2, MapPin, Users, Zap,
 } from "lucide-react";
 import SearchBar from "../components/SearchBar";
+import CategoriesSection from "../components/CategoriesSection";
 import JobCard from "../components/JobCard";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -23,16 +24,6 @@ async function getJobs() {
 
 const popular = ["Developer", "Designer", "Marketing", "Data", "Support"];
 
-const categories = [
-  { icon: Code, name: "Software Development", search: "developer", color: "bg-blue-100 text-blue-600" },
-  { icon: Palette, name: "Design & Creative", search: "designer", color: "bg-pink-100 text-pink-600" },
-  { icon: Database, name: "Data & Analytics", search: "data", color: "bg-emerald-100 text-emerald-600" },
-  { icon: Megaphone, name: "Marketing", search: "marketing", color: "bg-orange-100 text-orange-600" },
-  { icon: Cloud, name: "DevOps & Cloud", search: "devops", color: "bg-cyan-100 text-cyan-600" },
-  { icon: PenLine, name: "Content & Writing", search: "writer", color: "bg-purple-100 text-purple-600" },
-  { icon: Headphones, name: "Customer Support", search: "support", color: "bg-amber-100 text-amber-600" },
-  { icon: TrendingUp, name: "Sales", search: "sales", color: "bg-rose-100 text-rose-600" },
-];
 
 const steps = [
   { icon: UserPlus, title: "Create account", text: "Sign up as a candidate or a recruiter in less than a minute." },
@@ -142,31 +133,8 @@ export default async function Home() {
       </section>
 
       {/* ---------- categories ---------- */}
-      <section className="max-w-7xl mx-auto px-4 py-20">
-        <div className="text-center">
-          <p className="text-blue-600 font-semibold text-sm uppercase tracking-wider">Categories</p>
-          <h2 className="mt-2 text-3xl sm:text-4xl">Explore by category</h2>
-          <p className="mt-3 text-slate-500">Pick a field and see the latest openings</p>
-        </div>
+      <CategoriesSection />
 
-        <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-5">
-          {categories.map((c) => {
-            const Icon = c.icon;
-            return (
-              <Link key={c.name} href={"/jobs?search=" + c.search}
-                className="group bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-xl hover:shadow-blue-100 hover:-translate-y-1 hover:border-blue-200 transition-all duration-300">
-                <div className={"w-14 h-14 rounded-xl flex items-center justify-center " + c.color}>
-                  <Icon size={26} />
-                </div>
-                <p className="mt-5 font-semibold text-slate-900">{c.name}</p>
-                <p className="mt-1 text-sm text-blue-600 flex items-center gap-1 group-hover:gap-2 transition-all">
-                  Browse jobs <ArrowRight size={14} />
-                </p>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
 
       {/* ---------- how it works ---------- */}
       <section className="bg-white py-20">
