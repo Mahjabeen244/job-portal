@@ -98,14 +98,14 @@ export default function JobsPage() {
           <form onSubmit={handleSearch} className="mt-5 bg-white rounded-2xl p-3 flex flex-col md:flex-row gap-3">
             <input
               type="text"
-              placeholder="🔍 Job title or keyword"
+              placeholder="Job title or keyword"
               value={filters.search}
               onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               className="flex-1 px-4 py-3 border border-slate-200 rounded-xl text-slate-800 outline-none"
             />
             <input
               type="text"
-              placeholder="📍 Location"
+              placeholder="Location"
               value={filters.location}
               onChange={(e) => setFilters({ ...filters, location: e.target.value })}
               className="flex-1 px-4 py-3 border border-slate-200 rounded-xl text-slate-800 outline-none"
@@ -154,7 +154,7 @@ export default function JobsPage() {
 
           {!loading && jobs.length === 0 && !error && (
             <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
-              <p className="text-4xl">🔎</p>
+              
               <p className="mt-3 font-semibold">No jobs found</p>
               <p className="text-slate-500 text-sm">Try a different keyword or clear the filters.</p>
             </div>
