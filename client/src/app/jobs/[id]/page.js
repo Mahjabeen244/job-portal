@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { apiRequest } from "../../../lib/api";
+const [resume, setResume] = useState(null);
 
 export default function JobDetailsPage() {
   const params = useParams();
@@ -59,7 +59,9 @@ export default function JobDetailsPage() {
       <div className="details-box">
         <h2>{job.title}</h2>
         <p className="company">{job.company}</p>
-        <p>{job.location} · {job.type} · Salary: {job.salary}</p>
+        <p>
+          {job.location} · {job.type} · Salary: {job.salary}
+        </p>
         {job.postedBy && <p>Posted by: {job.postedBy.name}</p>}
 
         <h3 style={{ marginTop: "20px" }}>Description</h3>
@@ -88,7 +90,9 @@ export default function JobDetailsPage() {
               value={coverLetter}
               onChange={(e) => setCoverLetter(e.target.value)}
             />
-            <button type="submit" className="btn">Apply now</button>
+            <button type="submit" className="btn">
+              Apply now
+            </button>
           </form>
         )}
       </div>
