@@ -36,7 +36,7 @@ export default function SearchBar() {
         <MapPin size={20} className="text-blue-600 shrink-0" />
         <input
           type="text"
-          placeholder="City or country"
+          placeholder="City, country or remote"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           className="w-full py-3.5 outline-none bg-transparent text-slate-800 placeholder:text-slate-400"

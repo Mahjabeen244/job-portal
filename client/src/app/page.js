@@ -90,7 +90,7 @@ export default async function Home() {
 
           {/* mock job board */}
           <div className="relative hidden lg:block">
-            <div className="rounded-3xl bg-white text-slate-800 shadow-2xl shadow-blue-950/50 p-6 rotate-1">
+            <div className="rounded-3xl bg-white text-slate-800 shadow-2xl shadow-blue-950/50 p-6 pb-24 rotate-1">
               <div className="flex items-center justify-between">
                 <p className="font-bold">Recommended for you</p>
                 <span className="text-xs px-3 py-1 rounded-full bg-blue-50 text-blue-600 font-medium">12 new</span>
