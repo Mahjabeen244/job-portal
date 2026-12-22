@@ -38,3 +38,7 @@
 .btn-small { padding: 7px 14px; background: #1e3a8a; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
 .btn-danger { background: #b91c1c; }
 .status-select { padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+
+/* Tailwind 4 removed the pointer cursor from buttons */
+button:not(:disabled), [role="button"], label[for] { cursor: pointer; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
