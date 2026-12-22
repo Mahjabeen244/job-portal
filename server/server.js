@@ -152,22 +152,66 @@ app.post(
   }
 );
 
-// 2. get all jobs (anyone) with search, filter and pagination
+// 2. get all jobs (anyone) with smart search, filter and pagination
+const searchWords = {
+  developer: "developer|engineer|programmer|software|frontend|backend|full stack|fullstack|react|node",
+  designer: "designer|design|ui|ux|creative|graphic",
+  data: "data|analyst|analytics|machine learning|bi ",
+  marketing: "marketing|seo|growth|social media|content",
+  support: "support|customer|service|helpdesk|help desk",
+  devops: "devops|cloud|sre|infrastructure|aws|systems",
+  writer: "writer|writing|content|copy|editor",
+  sales: "sales|account|business development|sdr",
+};
+
+const countryCities = {
+  pakistan: "pakistan|lahore|karachi|islamabad|rawalpindi|faisalabad|peshawar|multan",
+  usa: "usa|united states|america|new york|california|texas",
+  uk: "uk|united kingdom|england|london",
+  india: "india|delhi|mumbai|bangalore",
+  europe: "europe|emea|germany|france|spain|netherlands",
+};
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 app.get("/api/jobs", (req, res, next) => {
   const { search, location, type } = req.query;
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 6;
 
-  const filter = {};
-  if (search) {
-    filter.title = { $regex: search, $options: "i" };
+  const and = [];
+
+  if (search && search.trim()) {
+    const key = search.trim().toLowerCase();
+    const pattern = searchWords[key] || escapeRegex(search.trim());
+    and.push({
+      $or: [
+        { title: { $regex: pattern, $options: "i" } },
+        { company: { $regex: pattern, $options: "i" } },
+      ],
+    });
   }
-  if (location) {
-    filter.location = { $regex: location, $options: "i" };
+
+  if (location && location.trim()) {
+    const key = location.trim().toLowerCase();
+    const places = countryCities[key] || escapeRegex(location.trim());
+    // remote and worldwide jobs fit any location
+    and.push({
+      $or: [
+        { location: { $regex: places, $options: "i" } },
+        { location: { $regex: "worldwide|anywhere|remote", $options: "i" } },
+        { type: "remote" },
+      ],
+    });
   }
+
   if (type) {
-    filter.type = type;
+    and.push({ type: type });
   }
+
+  const filter = and.length > 0 ? { $and: and } : {};
 
   jobModel
     .countDocuments(filter)
