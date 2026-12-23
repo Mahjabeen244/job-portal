@@ -21,7 +21,7 @@ export default function Navbar() {
   function handleLogout() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    window.location.assign("/login");
+    window.location.assign("/");
   }
 
   // the dashboard link depends on the role

@@ -68,7 +68,7 @@ export default function MyApplicationsPage() {
           return;
         }
 
-        const res = await fetch(`${API_URL}/api/applications/my`, {
+        const res = await fetch(`${API_URL}/api/my-applications`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
         });

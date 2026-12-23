@@ -147,7 +147,7 @@ export default function JobDetailsPage() {
       formData.append("coverLetter", coverLetter);
       formData.append("resume", resume);
 
-      const res = await fetch(`${API_URL}/api/applications`, {
+      const res = await fetch(`${API_URL}/api/jobs/${id}/apply`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
