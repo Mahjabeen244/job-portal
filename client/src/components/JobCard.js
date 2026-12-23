@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPin, ArrowUpRight, Clock } from "lucide-react";
 
@@ -58,6 +61,18 @@ function formatSalary(n) {
 }
 
 export default function JobCard({ job }) {
+  const [isRecruiterOrAdmin, setIsRecruiterOrAdmin] = useState(false);
+
+  useEffect(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      const role = user?.role?.toLowerCase();
+      if (role === "recruiter" || role === "admin") {
+        setTimeout(() => setIsRecruiterOrAdmin(true), 0);
+      }
+    } catch {}
+  }, []);
+
   const theme = themes[job.company.charCodeAt(0) % themes.length];
 
   return (
@@ -109,7 +124,7 @@ export default function JobCard({ job }) {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Clock size={14} className="text-slate-400 shrink-0" />
-            {new Date(job.createdAt).toLocaleDateString()}
+            {new Date(job.createdAt).toLocaleDateString("en-GB")}
           </span>
         </div>
       </div>
@@ -129,7 +144,8 @@ export default function JobCard({ job }) {
             theme.btn
           }
         >
-          Apply <ArrowUpRight size={14} />
+          {isRecruiterOrAdmin ? "View details" : "Apply"}
+          <ArrowUpRight size={14} />
         </span>
       </div>
     </Link>
