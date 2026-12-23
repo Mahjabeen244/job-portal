@@ -1,75 +1,164 @@
 import Link from "next/link";
-import { Mail, Phone, MapPin, Briefcase, Send } from "lucide-react";
+import { Mail, Phone, MapPin, Briefcase, ArrowUpRight, Sparkles } from "lucide-react";
+import SubscribeBox from "./SubscribeBox";
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-950 text-slate-400 mt-20">
-      {/* newsletter strip */}
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="-translate-y-1/2 rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl shadow-blue-900/40">
-          <div className="text-white">
-            <h3 className="text-2xl font-bold">Get daily job alerts</h3>
-            <p className="mt-1 text-blue-100">New openings delivered to your inbox. No spam.</p>
-          </div>
-          <form className="flex w-full md:w-auto bg-white rounded-full p-1.5">
-            <input
-              type="email"
-              placeholder="Your email address"
-              className="flex-1 md:w-72 px-5 py-2 outline-none bg-transparent text-slate-800 rounded-full"
-            />
-            <button type="button" className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium hover:bg-slate-800">
-              Subscribe <Send size={16} />
-            </button>
-          </form>
-        </div>
-      </div>
+    <footer className="relative overflow-hidden bg-slate-950 text-slate-400 mt-16 border-t border-slate-800/80">
+      {/* Subtle ambient glow */}
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[48rem] h-64 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 pb-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white">
-              <Briefcase size={20} />
+      <div className="relative max-w-7xl mx-auto px-4">
+        {/* Integrated Newsletter Row */}
+        <div className="py-12 border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-lg">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-300 text-xs font-semibold uppercase tracking-wider">
+              <Sparkles size={13} />
+              Daily Alerts
             </span>
-            <span className="text-2xl font-extrabold text-white">
-              Job<span className="text-blue-500">Portal</span>
-            </span>
+            <h3 className="mt-3 text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              Never miss a great opportunity
+            </h3>
+            <p className="mt-1.5 text-sm text-slate-400">
+              Get freshly posted roles delivered straight to your inbox. No spam, unsubscribe anytime.
+            </p>
           </div>
-          <p className="mt-4 text-sm leading-6">
-            Find the right job or the right person. Search openings, apply in
-            minutes and track every application in one place.
-          </p>
+
+          <SubscribeBox />
         </div>
 
-        <div>
-          <h4 className="text-white font-semibold mb-4">For candidates</h4>
-          <ul className="space-y-3 text-sm">
-            <li><Link href="/jobs" className="hover:text-white transition">Browse jobs</Link></li>
-            <li><Link href="/register" className="hover:text-white transition">Create account</Link></li>
-            <li><Link href="/my-applications" className="hover:text-white transition">My applications</Link></li>
-          </ul>
+        {/* Main Footer Links */}
+        <div className="py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Brand */}
+          <div className="lg:pr-6">
+            <Link href="/" className="inline-flex items-center gap-2.5 group">
+              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/25 group-hover:scale-105 transition-transform">
+                <Briefcase size={20} />
+              </span>
+              <span className="text-2xl font-extrabold text-white tracking-tight">
+                Job<span className="text-blue-400">Portal</span>
+              </span>
+            </Link>
+            <p className="mt-4 text-sm leading-relaxed text-slate-400">
+              Find the right job or the right talent. Search live openings, apply in minutes, and track every application in one place.
+            </p>
+          </div>
+
+          {/* Candidates */}
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-white mb-5">
+              For candidates
+            </h4>
+            <ul className="space-y-3 text-sm">
+              <li>
+                <Link
+                  href="/jobs"
+                  className="group inline-flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  Browse jobs
+                  <ArrowUpRight size={14} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-400" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/register"
+                  className="group inline-flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  Create account
+                  <ArrowUpRight size={14} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-400" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/my-applications"
+                  className="group inline-flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  My applications
+                  <ArrowUpRight size={14} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-400" />
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Recruiters */}
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-white mb-5">
+              For recruiters
+            </h4>
+            <ul className="space-y-3 text-sm">
+              <li>
+                <Link
+                  href="/recruiter/new"
+                  className="group inline-flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  Post a job
+                  <ArrowUpRight size={14} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-400" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/recruiter"
+                  className="group inline-flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  Recruiter dashboard
+                  <ArrowUpRight size={14} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-400" />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/register"
+                  className="group inline-flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  Register as recruiter
+                  <ArrowUpRight size={14} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-400" />
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-white mb-5">
+              Contact
+            </h4>
+            <ul className="space-y-3.5 text-sm">
+              <li>
+                <a
+                  href="mailto:support@jobportal.com"
+                  className="inline-flex items-center gap-3 hover:text-white transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-blue-400 shrink-0">
+                    <Mail size={15} />
+                  </span>
+                  support@jobportal.com
+                </a>
+              </li>
+              <li>
+                <a
+                  href="tel:+923001234567"
+                  className="inline-flex items-center gap-3 hover:text-white transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-blue-400 shrink-0">
+                    <Phone size={15} />
+                  </span>
+                  +92 300 1234567
+                </a>
+              </li>
+              <li className="inline-flex items-center gap-3">
+                <span className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-blue-400 shrink-0">
+                  <MapPin size={15} />
+                </span>
+                Lahore, Pakistan
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div>
-          <h4 className="text-white font-semibold mb-4">For recruiters</h4>
-          <ul className="space-y-3 text-sm">
-            <li><Link href="/recruiter/new" className="hover:text-white transition">Post a job</Link></li>
-            <li><Link href="/recruiter" className="hover:text-white transition">Dashboard</Link></li>
-            <li><Link href="/register" className="hover:text-white transition">Register as recruiter</Link></li>
-          </ul>
+        {/* Bottom Bar */}
+        <div className="border-t border-slate-800/80 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <p>© {new Date().getFullYear()} JobPortal. All rights reserved.</p>
+          <p>Built with Next.js, Express &amp; MongoDB</p>
         </div>
-
-        <div>
-          <h4 className="text-white font-semibold mb-4">Contact</h4>
-          <ul className="space-y-3 text-sm">
-            <li className="flex items-center gap-3"><Mail size={16} className="text-blue-500" /> support@jobportal.com</li>
-            <li className="flex items-center gap-3"><Phone size={16} className="text-blue-500" /> +92 300 1234567</li>
-            <li className="flex items-center gap-3"><MapPin size={16} className="text-blue-500" /> Lahore, Pakistan</li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-slate-800 py-6 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} JobPortal. Built with Next.js, Express and MongoDB.
       </div>
     </footer>
   );

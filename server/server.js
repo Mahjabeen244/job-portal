@@ -29,9 +29,11 @@ const { protect, authorize } = require("./middleware/auth");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 // ---------- application level middlewares ----------
+const subscriberRoutes = require("./routes/subscriberRoutes");
 app.use(logger);
 app.use(cors());
 app.use(express.json());
+app.use("/api/subscribe", subscriberRoutes);
 
 // lets the browser open saved resume files
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));

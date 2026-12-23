@@ -44,7 +44,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-xl border-b border-slate-200/70 shadow-sm shadow-slate-200/40">
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200/70 shadow-sm shadow-slate-200/40">
       <div className="relative w-full px-6 h-16 flex items-center justify-between">
         {/* LEFT: JobPortal logo with briefcase icon */}
         <Link href="/" className="flex items-center gap-2.5 text-xl font-extrabold text-slate-900">
